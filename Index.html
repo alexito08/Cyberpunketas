@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoja de Personaje RPG (Terminal Simple)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Monospace para estilo Terminal -->
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos de Terminal Clásico (Fondo Negro, Texto y Bordes Personalizables) */
+        :root {
+            --bg-color: #000000; 
+            --text-color: #00ff00; /* Color por defecto (Verde Fósforo) */
+            --border-color: #008000; /* Color de borde por defecto */
+        }
+
+        body {
+            font-family: 'VT323', monospace; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            padding-bottom: 5rem;
+            font-size: 1.25rem; 
+        }
+        
+        /* Estilos de UI Simples */
+        .section-box {
+            background-color: transparent; 
+            border: 2px solid var(--border-color); 
+            border-radius: 0; 
+            padding: 1rem;
+        }
+        
+        .section-title {
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.25rem;
+            font-size: 1.5rem;
+            line-height: 1.5rem;
+        }
+
+        input, textarea, select {
+            background-color: #0a0a0a; 
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 0.25rem 0.5rem;
+            font-size: 1.25rem;
+            border-radius: 0;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: 1px solid var(--text-color);
+            box-shadow: 0 0 5px var(--text-color);
+            border-color: var(--text-color);
+        }
+
+        .terminal-btn {
+            background-color: var(--border-color);
+            color: var(--bg-color); 
+            font-weight: bold;
+            border: 1px solid var(--text-color);
+            transition: background-color 0.1s;
+            font-size: 1.25rem;
+            line-height: 1.5rem;
+            border-radius: 0;
+        }
+        .terminal-btn:hover {
+            background-color: var(--text-color); 
+            color: var(--bg-color);
+            border-color: var(--text-color);
+        }
+
+        .stat-block {
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .stat-block label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.1rem;
+            margin-bottom: 0.25rem;
+        }
+        .stat-block input {
+            padding: 0;
+            text-align: center;
+            font-size: 1.3rem;
+            background-color: transparent;
+            border: none;
+        }
+
+        .table-input {
+            padding: 0.1rem 0.25rem;
+            font-size: 1rem;
+            height: 1.8rem;
+            margin: 0;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Estilo para Checkbox */
+        input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            height: 1.2rem;
+            width: 1.2rem;
+            border: 2px solid var(--text-color);
+            margin: 0 0.5rem;
+            background-color: transparent;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+        input[type="checkbox"]:checked {
+            background-color: var(--text-color); 
+            border-color: var(--text-color);
+        }
+
+        /* Estilo para Color Picker (Ocultar el borde nativo, mostrar solo el swatch) */
+        input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+        }
+        input[type="color"]::-moz-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-moz-color-swatch {
+            border: none;
+        }
+        
+        /* Ocultar scrollbar */
+        ::-webkit-scrollbar { display: none; }
+        html { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Estilos específicos para el menú desplegable */
+        #otherSheetsMenu {
+            max-height: 400px; 
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="p-4">
+    
+    <!-- Pantalla de Inicio / Selección de Ficha -->
+    <div id="splashScreen">
+        <div class="max-w-7xl mx-auto p-4 md:p-8">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl text-center section-title mb-10">
+                // SISTEMA DE GESTIÓN DE FICHA V1.3 //
+            </h1>
+            
+            <div class="section-box max-w-lg mx-auto border-4 p-6">
+                <h2 class="section-title text-2xl text-center">ACCESO DE ARCHIVO</h2>
+                
+                <div class="space-y-4 mt-4">
+                    <div class="flex items-center justify-between">
+                        <label for="initialSheetSelector">FICHA GUARDADA:</label>
+                        <select id="initialSheetSelector" class="w-1/2">
+                            <!-- Opciones cargadas por JS -->
+                        </select>
+                    </div>
+
+                    <button onclick="newSheet(true)" class="terminal-btn py-1 px-3 w-full">
+                        [ CREAR NUEVA FICHA ]
+                    </button>
+                </div>
+                
+                <button id="startButton" class="terminal-btn py-2 px-4 w-full mt-6">
+                    [ CARGAR FICHA Y ACCEDER ]
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal de la Ficha -->
+    <div id="app" class="max-w-7xl mx-auto p-4 md:p-8 hidden">
+        <!-- Cabecera y Controles de Ficha -->
+        <header class="mb-6 section-box border-4 p-4">
+            <h1 class="text-3xl font-bold text-center section-title border-b-4 mb-2">
+                HOJA DE PERSONAJE // FICHA_ACTUAL.DAT
+            </h1>
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between mt-4">
+                
+                <!-- PERSONALIZACIÓN DE COLOR -->
+                <div class="flex items-center gap-4 flex-wrap">
+                    <label for="themeColorPicker" class="flex-shrink-0">COLOR DE TERMINAL:</label>
+                    <input type="color" id="themeColorPicker" oninput="updateThemeColor(this.value)" class="flex-shrink-0">
+                    <button onclick="resetThemeColor()" class="terminal-btn py-1 px-3 text-xs">
+                        RESET
+                    </button>
+                </div>
+
+                <!-- SELECTOR DE FICHA PRINCIPAL Y MENU DE OTRAS FICHAS -->
+                <div class="flex gap-2 w-full md:w-auto items-center relative">
+                    <label for="sheetSelector" class="flex-shrink-0">FICHA ACT:</label>
+                    <select id="sheetSelector" onchange="switchSheet(this.value)" class="w-48">
+                        <!-- Opciones cargadas por JS -->
+                    </select>
+                    
+                    <!-- Botón para el menú de previsualización -->
+                    <button onclick="toggleOtherSheetsMenu()" id="previewToggleBtn" class="terminal-btn py-1 px-3 text-sm flex items-center justify-center">
+                        <span id="previewBtnText">PREV. FICHAS (0)</span> 
+                        <span class="ml-1 text-base">&#9660;</span> <!-- Flecha hacia abajo -->
+                    </button>
+
+                    <!-- Menú Desplegable de Previsualización (Flotante) -->
+                    <div id="otherSheetsMenu" class="absolute right-0 top-full mt-1 w-80 bg-black border-2 border-green-700 z-10 hidden p-2 space-y-2">
+                        <!-- Contenido cargado por renderOtherSheetsMenu() -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Botones de Control de Ficha (Añadidos en una fila separada para claridad) -->
+            <div class="flex gap-2 mt-4 justify-end">
+                <button onclick="newSheet()" class="terminal-btn py-1 px-3">
+                    + NUEVA FICHA
+                </button>
+                <button onclick="deleteCurrentSheet()" class="terminal-btn py-1 px-3">
+                    X ELIMINAR FICHA
+                </button>
+            </div>
+        </header>
+
+        <!-- Layout de 2 Columnas para la Ficha (GRID) -->
+        <div id="sheetContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- COLUMNA IZQUIERDA (Atributos y Core Info) -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- CORE INFO & VITALES (INCLUYE BITYENS Y DA) -->
+                <section class="section-box">
+                    <h2 class="section-title">CORE INFO & VITALES</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="name" class="block text-sm font-medium mb-1">NOMBRE O ALIAS</label>
+                            <input type="text" id="name" oninput="saveSheet()" class="w-full">
+                        </div>
+                        <div class="flex gap-2">
+                            <div class="flex-1">
+                                <label for="charClass" class="block text-sm font-medium mb-1">CLASE</label>
+                                <input type="text" id="charClass" oninput="saveSheet()" class="w-full">
+                            </div>
+                            <div class="w-1/4">
+                                <label for="level" class="block text-sm font-medium mb-1">NIVEL</label>
+                                <input type="number" id="level" oninput="saveSheet()" value="1" min="1" class="w-full text-center">
+                            </div>
+                            <div class="w-1/4">
+                                <label for="exp" class="block text-sm font-medium mb-1">PE</label>
+                                <input type="number" id="exp" oninput="saveSheet()" value="0" min="0" class="w-full text-center">
+                            </div>
+                        </div>
+                        
+                        <!-- VITALES, DINERO (BITYENS) y DA -->
+                        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-dashed" style="border-color: var(--border-color)">
+                            <div class="stat-block col-span-1">
+                                <label>PV ACT.</label>
+                                <input type="text" id="hp_act" oninput="saveSheet()" placeholder="00" class="w-full text-center">
+                            </div>
+                            <div class="stat-block col-span-1">
+                                <label>PV MÁX.</label>
+                                <input type="text" id="hp_max" oninput="saveSheet()" placeholder="00" class="w-full text-center">
+                            </div>
+                            <div class="stat-block col-span-1">
+                                <label>BITYENS ($)</label>
+                                <input type="text" id="bityens" oninput="saveSheet()" placeholder="0" class="w-full text-center">
+                            </div>
+                            <div class="stat-block col-span-1">
+                                <label>DA (AGUANTE)</label>
+                                <input type="text" id="da_aguante" oninput="saveSheet()" placeholder="1d8" class="w-full text-center">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="background" class="block text-sm font-medium mb-1">TRASFONDO DETALLADO</label>
+                            <textarea id="background" oninput="saveSheet()" rows="3" class="w-full resize-none"></textarea>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ESTADÍSTICAS (BASE / MOD) - 6 ATRIBUTOS -->
+                <section class="section-box">
+                    <h2 class="section-title">ESTADÍSTICAS (BASE / MOD)</h2>
+                    <div class="grid grid-cols-3 gap-2">
+                        <!-- FUE -->
+                        <div class="col-span-3 grid grid-cols-5 gap-2">
+                            <label class="col-span-1 flex items-center">FUE</label>
+                            <input type="number" id="attr_str" oninput="saveSheet()" value="10" min="1" class="col-span-2 text-center">
+                            <label class="col-span-1 flex items-center">MOD</label>
+                            <input type="text" id="mod_str" oninput="saveSheet()" placeholder="+0" class="col-span-1 text-center">
+                        </div>
+                        <!-- DES -->
+                        <div class="col-span-3 grid grid-cols-5 gap-2">
+                            <label class="col-span-1 flex items-center">DES</label>
+                            <input type="number" id="attr_dex" oninput="saveSheet()" value="10" min="1" class="col-span-2 text-center">
+                            <label class="col-span-1 flex items-center">MOD</label>
+                            <input type="text" id="mod_dex" oninput="saveSheet()" placeholder="+0" class="col-span-1 text-center">
+                        </div>
+                        <!-- CON -->
+                        <div class="col-span-3 grid grid-cols-5 gap-2">
+                            <label class="col-span-1 flex items-center">CON</label>
+                            <input type="number" id="attr_con" oninput="saveSheet()" value="10" min="1" class="col-span-2 text-center">
+                            <label class="col-span-1 flex items-center">MOD</label>
+                            <input type="text" id="mod_con" oninput="saveSheet()" placeholder="+0" class="col-span-1 text-center">
+                        </div>
+                        <!-- INT -->
+                        <div class="col-span-3 grid grid-cols-5 gap-2">
+                            <label class="col-span-1 flex items-center">INT</label>
+                            <input type="number" id="attr_int" oninput="saveSheet()" value="10" min="1" class="col-span-2 text-center">
+                            <label class="col-span-1 flex items-center">MOD</label>
+                            <input type="text" id="mod_int" oninput="saveSheet()" placeholder="+0" class="col-span-1 text-center">
+                        </div>
+                        <!-- SAB -->
+                        <div class="col-span-3 grid grid-cols-5 gap-2">
+                            <label class="col-span-1 flex items-center">SAB</label>
+                            <input type="number" id="attr_wis" oninput="saveSheet()" value="10" min="1" class="col-span-2 text-center">
+                            <label class="col-span-1 flex items-center">MOD</label>
+                            <input type="text" id="mod_wis" oninput="saveSheet()" placeholder="+0" class="col-span-1 text-center">
+                        </div>
+                        <!-- CAR -->
+                        <div class="col-span-3 grid grid-cols-5 gap-2">
+                            <label class="col-span-1 flex items-center">CAR</label>
+                            <input type="number" id="attr_cha" oninput="saveSheet()" value="10" min="1" class="col-span-2 text-center">
+                            <label class="col-span-1 flex items-center">MOD</label>
+                            <input type="text" id="mod_cha" oninput="saveSheet()" placeholder="+0" class="col-span-1 text-center">
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- AVATAR y NUEVA SECCIÓN ALMA -->
+                <section class="section-box">
+                    <h2 class="section-title">AVATAR</h2>
+                    <div class="stat-block h-32 mb-4">
+                        <p class="text-center text-xs text-gray-700">ESPACIO PARA DESCRIPCIÓN VISUAL</p>
+                        <textarea id="avatar" oninput="saveSheet()" rows="3" class="w-full resize-none bg-transparent border-none p-0"></textarea>
+                    </div>
+                    
+                    <h2 class="section-title mt-4">ALMA (VALOR Y FRENOS)</h2>
+                    <div class="flex gap-4">
+                        <!-- Campo Numérico Alma -->
+                        <div class="w-1/3 stat-block">
+                            <label>NIVEL DE ALMA</label>
+                            <input type="number" id="soul_level" oninput="saveSheet()" value="1" min="0" max="100" class="w-full text-center">
+                        </div>
+                        <!-- Checkboxes de Frenos de Alma -->
+                        <div class="w-2/3 space-y-1 text-sm pt-1">
+                            <div class="flex items-center justify-between">
+                                <label for="soul_lack_creativity">FALTA DE CREATIVIDAD</label>
+                                <input type="checkbox" id="soul_lack_creativity" onchange="saveSheet()">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label for="soul_lack_empathy">FALTA DE EMPATÍA</label>
+                                <input type="checkbox" id="soul_lack_empathy" onchange="saveSheet()">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label for="soul_inexperience">INEXPERIENCIA</label>
+                                <input type="checkbox" id="soul_inexperience" onchange="saveSheet()">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label for="soul_memory_loss">PÉRDIDA DE RECUERDOS</label>
+                                <input type="checkbox" id="soul_memory_loss" onchange="saveSheet()">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- HABILIDADES (6 CAMPOS NUMÉRICOS) -->
+                <section class="section-box">
+                    <h2 class="section-title">HABILIDADES ESPECIALES</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Corp/Punk -->
+                        <div class="col-span-1 space-y-4">
+                            <div class="stat-block">
+                                <label>CORPORATE (CORP)</label>
+                                <input type="number" id="skill_corp" oninput="saveSheet()" value="0" min="0" class="w-full text-center">
+                            </div>
+                            <div class="stat-block">
+                                <label>PUNK</label>
+                                <input type="number" id="skill_punk" oninput="saveSheet()" value="0" min="0" class="w-full text-center">
+                            </div>
+                        </div>
+                        <!-- Cyber/Savage -->
+                        <div class="col-span-1 space-y-4">
+                            <div class="stat-block">
+                                <label>CYBER</label>
+                                <input type="number" id="skill_cyber" oninput="saveSheet()" value="0" min="0" class="w-full text-center">
+                            </div>
+                            <div class="stat-block">
+                                <label>SAVAGE</label>
+                                <input type="number" id="skill_savage" oninput="saveSheet()" value="0" min="0" class="w-full text-center">
+                            </div>
+                        </div>
+                        <!-- Hardware/Urban (Separados para manejar el layout) -->
+                        <div class="col-span-1 stat-block">
+                            <label>HARDWARE</label>
+                            <input type="number" id="skill_hardware" oninput="saveSheet()" value="0" min="0" class="w-full text-center">
+                        </div>
+                        <div class="col-span-1 stat-block">
+                            <label>URBAN</label>
+                            <input type="number" id="skill_urban" oninput="saveSheet()" value="0" min="0" class="w-full text-center">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMNA DERECHA (Combate, Armas, Hacks, Equipo, Cyberware) -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- COMBATE Y MOVIMIENTO (AJUSTADO A 5 COLUMNAS EN DESKTOP) -->
+                <section class="section-box">
+                    <h2 class="section-title">COMBATE Y MOVIMIENTO</h2>
+                    <!-- MODIFICADO: Layout de 5 columnas para Instinto quede compacto -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
+                        <div class="stat-block">
+                            <label>DEFENSA (CA)</label>
+                            <input type="number" id="armor" oninput="saveSheet()" value="10" min="0" class="w-full">
+                        </div>
+                        <div class="stat-block">
+                            <label>DAÑO</label>
+                            <input type="text" id="attack_base" oninput="saveSheet()" placeholder="+0" class="w-full">
+                        </div>
+                        <div class="stat-block">
+                            <label>POW</label>
+                            <input type="number" id="pow" oninput="saveSheet()" value="10" min="1" class="w-full">
+                        </div>
+                        <div class="stat-block">
+                            <label>MOVIMIENTO (MTS)</label>
+                            <input type="number" id="movement" oninput="saveSheet()" value="6" min="1" class="w-full">
+                        </div>
+                        <!-- INSTINTO (INS) AHORA OCUPA UN SOLO BLOQUE DE ESTADÍSTICA -->
+                        <div class="stat-block">
+                            <label>INS (INSTINTO)</label>
+                            <input type="number" id="attr_ins" oninput="saveSheet()" value="10" min="1" class="w-full text-center">
+                        </div>
+                    </div>
+
+                    <!-- TABLA DE ARMAS (COLUMNAS EXPANDIDAS) -->
+                    <h3 class="text-lg font-semibold border-b border-gray-700 mt-4 mb-2">ARMAS</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="py-1 px-1 w-2/12">NOMBRE</th>
+                                    <th class="py-1 px-1 w-1/12">DAÑO</th>
+                                    <th class="py-1 px-1 w-1/12">TT</th>
+                                    <th class="py-1 px-1 w-1/12">RF</th>
+                                    <th class="py-1 px-1 w-1/12">FA</th>
+                                    <th class="py-1 px-1 w-1/12">MUN</th>
+                                    <th class="py-1 px-1 w-1/12">ALC</th>
+                                    <th class="py-1 px-1 w-8"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="weaponsTable">
+                                <!-- Filas generadas por JS o cargadas por defecto -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="addWeaponRow()" class="terminal-btn py-1 px-3 mt-2 text-xs w-full">
+                        + AÑADIR ARMA
+                    </button>
+                </section>
+
+                <!-- TABLA DE TALENTOS -->
+                <section class="section-box">
+                    <h2 class="section-title">TALENTOS ADICIONALES</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="py-1 px-1 w-1/3">NOMBRE</th>
+                                    <th class="py-1 px-1 w-2/3">EFECTO/DESCRIPCIÓN</th>
+                                    <th class="py-1 px-1 w-8"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="talentsTable">
+                                <!-- Filas generadas por JS o cargadas por defecto -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="addTalentRow()" class="terminal-btn py-1 px-3 mt-2 text-xs w-full">
+                        + AÑADIR TALENTO
+                    </button>
+                </section>
+
+                <!-- PROGRAMAS Y HACKS -->
+                <section class="section-box">
+                    <h2 class="section-title">PROGRAMAS Y HACKS</h2>
+                    <textarea id="hacks_programs" oninput="saveSheet()" rows="8" class="w-full resize-none"></textarea>
+                </section>
+
+                <!-- EQUIPO ADICIONAL -->
+                <section class="section-box">
+                    <h2 class="section-title">EQUIPO ADICIONAL</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="py-1 px-1 w-1/3">NOMBRE</th>
+                                    <th class="py-1 px-1 w-2/3">DESCRIPCIÓN</th>
+                                    <th class="py-1 px-1 w-8"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="gearTable">
+                                <!-- Filas generadas por JS o cargadas por defecto -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="addGearRow()" class="terminal-btn py-1 px-3 mt-2 text-xs w-full">
+                        + AÑADIR EQUIPO
+                    </button>
+                </section>
+                
+                <!-- IMPLANTES Y CYBERWARE -->
+                <section class="section-box">
+                    <h2 class="section-title">IMPLANTES Y CYBERWARE</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="py-1 px-1 w-1/3">NOMBRE</th>
+                                    <th class="py-1 px-1 w-2/3">EFECTO</th>
+                                    <th class="py-1 px-1 w-8"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cyberwareTable">
+                                <!-- Filas generadas por JS o cargadas por defecto -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="addCyberwareRow()" class="terminal-btn py-1 px-3 mt-2 text-xs w-full">
+                        + AÑADIR IMPLANTE/CYBERWARE
+                    </button>
+                </section>
+
+            </div>
+        </div>
+
+        <!-- Pie de página con mensaje de guardado -->
+        <footer class="mt-8 text-center text-xs border-t pt-4" style="border-color: var(--border-color)">
+            <p id="saveStatus" class="text-xs">GUARDADO: AUTOMÁTICO (LOCAL)</p>
+        </footer>
+    </div>
+    
+    <!-- Contenedor de Alerta/Modal (Estilo de Terminal) -->
+    <div id="customAlert" class="fixed inset-0 bg-black bg-opacity-90 hidden flex items-center justify-center z-[2000]">
+        <div class="section-box max-w-sm w-full border-4">
+            <h3 id="alertTitle" class="text-xl font-bold section-title">ALERTA DEL SISTEMA</h3>
+            <p id="alertMessage" class="mb-6"></p>
+            <div class="flex justify-end gap-3">
+                <button id="alertConfirm" class="terminal-btn flex-1 py-1 px-2">
+                    ACEPTAR [Y]
+                </button>
+                <button id="alertCancel" class="terminal-btn flex-1 py-1 px-2 hidden">
+                    CANCELAR [N]
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // --- Variables Globales ---
+        let currentSheetId = localStorage.getItem('currentSheetId') || 'ficha-default';
+        const SHEET_KEY_PREFIX = 'rpg_sheet_';
+        const SHEET_ID_LIST_KEY = 'rpg_sheet_ids';
+        
+        // Color por defecto para el tema
+        const DEFAULT_THEME_COLOR = '#00ff00';
+        const DEFAULT_BORDER_COLOR = '#008000';
+
+        // --- Funciones para el Modal de Alerta ---
+        const alertOverlay = document.getElementById('customAlert');
+        const alertMessage = document.getElementById('alertMessage');
+        const alertTitle = document.getElementById('alertTitle');
+        const alertConfirmBtn = document.getElementById('alertConfirm');
+        const alertCancelBtn = document.getElementById('alertCancel');
+        
+        let currentOnConfirmCallback = null;
+
+        function hideCustomAlert() {
+            alertOverlay.classList.add('hidden');
+            alertOverlay.classList.remove('flex');
+            currentOnConfirmCallback = null;
+        }
+
+        window.showCustomAlert = function(message, title, isConfirm = false, onConfirm = null) {
+            alertMessage.textContent = message;
+            alertTitle.textContent = title;
+
+            alertConfirmBtn.textContent = isConfirm ? 'CONFIRMAR [Y]' : 'ACEPTAR [OK]';
+            alertCancelBtn.classList.toggle('hidden', !isConfirm);
+
+            if (isConfirm && onConfirm) {
+                currentOnConfirmCallback = onConfirm;
+                alertConfirmBtn.onclick = () => {
+                    hideCustomAlert();
+                    currentOnConfirmCallback(true);
+                };
+                alertCancelBtn.onclick = () => {
+                    hideCustomAlert();
+                    currentOnConfirmCallback(false);
+                };
+            } else {
+                alertConfirmBtn.onclick = hideCustomAlert;
+            }
+
+            alertOverlay.classList.remove('hidden');
+            alertOverlay.classList.add('flex');
+        }
+        
+        // --- Lógica del Tema de Color ---
+        
+        // Función para aplicar el color al CSS
+        function applyThemeColor(hexColor) {
+            const root = document.documentElement;
+            root.style.setProperty('--text-color', hexColor);
+            // El color del borde es un tono más oscuro del color de texto (50% de brillo)
+            const borderRgb = hexToRgb(hexColor);
+            const darkerHex = rgbToHex(
+                Math.floor(borderRgb.r * 0.5),
+                Math.floor(borderRgb.g * 0.5),
+                Math.floor(borderRgb.b * 0.5)
+            );
+            root.style.setProperty('--border-color', darkerHex);
+        }
+
+        // Conversión de HEX a RGB
+        function hexToRgb(hex) {
+            const bigint = parseInt(hex.slice(1), 16);
+            const r = (bigint >> 16) & 255;
+            const g = (bigint >> 8) & 255;
+            const b = bigint & 255;
+            return { r, g, b };
+        }
+
+        // Conversión de RGB a HEX
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).padStart(6, '0');
+        }
+
+        // Se llama desde el input[type="color"]
+        window.updateThemeColor = function(newColor) {
+            applyThemeColor(newColor);
+            const currentData = loadSheetData(currentSheetId);
+            currentData.themeColor = newColor;
+            localStorage.setItem(SHEET_KEY_PREFIX + currentSheetId, JSON.stringify(currentData));
+            saveSheet(false); // Guardar el color en la ficha actual
+        }
+
+        // Se llama desde el botón RESET
+        window.resetThemeColor = function() {
+            document.getElementById('themeColorPicker').value = DEFAULT_THEME_COLOR;
+            updateThemeColor(DEFAULT_THEME_COLOR);
+            saveSheet(false); // Guardar el color reseteado
+        }
+
+
+        // --- Funciones de Guardado y Carga de LocalStorage ---
+        
+        const generateNewSheetId = (name) => 'ficha-' + name.toLowerCase().replace(/\s/g, '-') + '-' + Math.random().toString(36).substring(2, 5);
+        const generateSimpleId = () => 'ficha-' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+
+        // Estructura de datos por defecto (AJUSTADA)
+        const defaultSheetData = { 
+            name: 'V. Nuevo Personaje', 
+            themeColor: DEFAULT_THEME_COLOR,
+            charClass: 'Sin Clase',
+            level: 1, exp: 0,
+            background: 'Nuevo en Night City.',
+            bityens: '0', 
+            hp_act: 10, hp_max: 10, 
+            da_aguante: '1d8', 
+            // 6 Stats
+            attr_str: 10, mod_str: '+0', attr_dex: 10, mod_dex: '+0', 
+            attr_con: 10, mod_con: '+0', attr_int: 10, mod_int: '+0', 
+            attr_wis: 10, mod_wis: '+0', // SAB
+            attr_cha: 10, mod_cha: '+0', // CAR
+            // 2 Combate Stats (INS ahora solo base)
+            attr_ins: 10, // INS (Solo base)
+            pow: 10, // POW
+            avatar: 'Cyberpunk, cabello rojo.',
+            soul_level: 1,
+            soul_lack_creativity: false, soul_lack_empathy: false,
+            soul_inexperience: false, soul_memory_loss: false,
+            armor: 10, attack_base: '+0', movement: 6,
+            hacks_programs: 'Hack Básico',
+            // Campos de Habilidades
+            skill_corp: 0, skill_punk: 0, skill_cyber: 0, 
+            skill_savage: 0, skill_hardware: 0, skill_urban: 0, 
+            // Tablas (Armas extendidas)
+            weapons: [{ name: 'Pistola Básica', damage: '1d6', tt: '+0', rf: '1', fa: 'MED', mun: '10', alc: '15M' }],
+            cyberware: [{ name: 'Implante Ocular', effect: 'Visión nocturna' }],
+            gear: [{ name: 'Kit de Primeros Auxilios', description: 'Curación rápida' }],
+            talents: [{ name: 'Reflejos Mejorados', effect: 'Iniciativa +2' }] 
+        };
+        
+        // Datos de ejemplo para inicialización automática
+        const exampleSheetData = [
+            {
+                id: generateNewSheetId('Kira'),
+                data: {
+                    ...defaultSheetData,
+                    name: 'Kira "Shadow"',
+                    themeColor: '#FF00FF', // Magenta
+                    charClass: 'NetRunner',
+                    level: 5,
+                    hp_act: 15,
+                    hp_max: 25,
+                    da_aguante: '1d6',
+                    attr_int: 18,
+                    mod_int: '+4',
+                    attr_ins: 14, // INS (Solo base)
+                    pow: 15, // POW
+                    skill_cyber: 3,
+                    hacks_programs: 'ICE, Virus de Rastreo',
+                    weapons: [{ name: 'Pistola Pesada', damage: '2d6', tt: '+2', rf: '1', fa: 'ALT', mun: '8', alc: '20M' }],
+                    talents: [{ name: 'Visión de Datos', effect: 'Puede ver datos ocultos en la red.' }],
+                }
+            },
+            {
+                id: generateNewSheetId('Jax'),
+                data: {
+                    ...defaultSheetData,
+                    name: 'Jax "Tank"',
+                    themeColor: '#00FFFF', // Cian
+                    charClass: 'Solo',
+                    level: 8,
+                    hp_act: 40,
+                    hp_max: 40,
+                    da_aguante: '1d12',
+                    attr_str: 16,
+                    attr_con: 17,
+                    mod_str: '+3',
+                    mod_con: '+3',
+                    attr_ins: 10, // INS (Solo base)
+                    pow: 20,
+                    skill_savage: 5,
+                    armor: 18,
+                    weapons: [{ name: 'Escopeta', damage: '3d6', tt: '+4', rf: '0', fa: 'MUY ALT', mun: '6', alc: '10M' }],
+                    cyberware: [{ name: 'Brazo Reforzado', effect: 'Fuerza +2' }],
+                    talents: [{ name: 'Piel Blindada', effect: 'CA +1' }]
+                }
+            }
+        ];
+
+
+        function getSheetIds() {
+            try {
+                const ids = JSON.parse(localStorage.getItem(SHEET_ID_LIST_KEY));
+                const uniqueIds = Array.isArray(ids) ? [...new Set(ids.filter(id => id))] : [];
+                
+                if (currentSheetId && !uniqueIds.includes(currentSheetId)) {
+                    uniqueIds.push(currentSheetId);
+                }
+
+                if (uniqueIds.length === 0) {
+                    uniqueIds.push('ficha-default');
+                    currentSheetId = 'ficha-default';
+                    localStorage.setItem('currentSheetId', 'ficha-default');
+                }
+                return uniqueIds;
+            } catch (e) {
+                return [currentSheetId];
+            }
+        }
+
+        function setSheetIds(ids) {
+            localStorage.setItem(SHEET_ID_LIST_KEY, JSON.stringify([...new Set(ids.filter(id => id))]));
+        }
+
+        function loadSheetsFromStorage() {
+            const sheetIds = getSheetIds();
+            const sheets = {};
+            sheetIds.forEach(id => {
+                sheets[id] = loadSheetData(id);
+            });
+            return sheets;
+        }
+        
+        // Carga la data para una ficha específica, o el default si no existe.
+        function loadSheetData(id) {
+            const data = localStorage.getItem(SHEET_KEY_PREFIX + id);
+            let sheetData = {};
+            if (data) {
+                try {
+                    sheetData = JSON.parse(data);
+                } catch (e) {
+                    sheetData = {}; 
+                }
+            } 
+            // Combinar con default para asegurar que todos los campos existen (incluyendo nuevos)
+            return { ...defaultSheetData, ...sheetData };
+        }
+
+        // --- FUNCIONES PARA OBTENER DATOS DE TABLAS DEL DOM ---
+        
+        function getTableData(tableId, fieldNames) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tr');
+            const dataArray = [];
+            
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                if (inputs.length === fieldNames.length) {
+                    const item = {};
+                    fieldNames.forEach((field, index) => {
+                        item[field] = inputs[index].value;
+                    });
+                    dataArray.push(item);
+                }
+            });
+            // Filtra filas vacías para evitar guardar basura.
+            return dataArray.filter(item => Object.values(item).some(val => val.trim() !== '')); 
+        }
+
+        // ACTUALIZADO para las nuevas columnas de Armas
+        function getWeaponsData() { return getTableData('weaponsTable', ['name', 'damage', 'tt', 'rf', 'fa', 'mun', 'alc']); }
+        function getCyberwareData() { return getTableData('cyberwareTable', ['name', 'effect']); }
+        function getGearData() { return getTableData('gearTable', ['name', 'description']); }
+        function getTalentsData() { return getTableData('talentsTable', ['name', 'effect']); } 
+
+        // --- FUNCIÓN PRINCIPAL DE GUARDADO ---
+        function saveSheet(shouldRender = true) {
+            const sheetData = {
+                // Tema
+                themeColor: document.getElementById('themeColorPicker').value, 
+                // Core Info
+                name: document.getElementById('name').value, charClass: document.getElementById('charClass').value,
+                level: document.getElementById('level').value, exp: document.getElementById('exp').value,
+                background: document.getElementById('background').value,
+                bityens: document.getElementById('bityens').value,
+                hp_act: document.getElementById('hp_act').value, hp_max: document.getElementById('hp_max').value,
+                da_aguante: document.getElementById('da_aguante').value, 
+                // 6 Stats
+                attr_str: document.getElementById('attr_str').value, mod_str: document.getElementById('mod_str').value,
+                attr_dex: document.getElementById('attr_dex').value, mod_dex: document.getElementById('mod_dex').value,
+                attr_con: document.getElementById('attr_con').value, mod_con: document.getElementById('mod_con').value,
+                attr_int: document.getElementById('attr_int').value, mod_int: document.getElementById('mod_int').value,
+                attr_wis: document.getElementById('attr_wis').value, mod_wis: document.getElementById('mod_wis').value, // SAB
+                attr_cha: document.getElementById('attr_cha').value, mod_cha: document.getElementById('mod_cha').value, // CAR
+                // Combate / Movimiento (INS solo base)
+                armor: document.getElementById('armor').value, attack_base: document.getElementById('attack_base').value,
+                movement: document.getElementById('movement').value, 
+                attr_ins: document.getElementById('attr_ins').value, // INS (Solo base)
+                pow: document.getElementById('pow').value, // POW
+                hacks_programs: document.getElementById('hacks_programs').value,
+                // Alma
+                avatar: document.getElementById('avatar').value,
+                soul_level: document.getElementById('soul_level').value,
+                soul_lack_creativity: document.getElementById('soul_lack_creativity').checked,
+                soul_lack_empathy: document.getElementById('soul_lack_empathy').checked,
+                soul_inexperience: document.getElementById('soul_inexperience').checked,
+                soul_memory_loss: document.getElementById('soul_memory_loss').checked,
+                // Habilidades
+                skill_corp: document.getElementById('skill_corp').value,
+                skill_punk: document.getElementById('skill_punk').value,
+                skill_cyber: document.getElementById('skill_cyber').value,
+                skill_savage: document.getElementById('skill_savage').value,
+                skill_hardware: document.getElementById('skill_hardware').value,
+                skill_urban: document.getElementById('skill_urban').value,
+                // Tablas
+                weapons: getWeaponsData(), 
+                cyberware: getCyberwareData(),
+                gear: getGearData(),
+                talents: getTalentsData(), 
+            };
+
+            try {
+                localStorage.setItem(SHEET_KEY_PREFIX + currentSheetId, JSON.stringify(sheetData));
+                document.getElementById('saveStatus').textContent = `GUARDADO: OK (FICHA: ${sheetData.name.toUpperCase() || currentSheetId.toUpperCase()})`;
+                if (shouldRender) {
+                    populateSheetSelector(false); 
+                    // Actualizar el menú de previsualización al guardar
+                    renderOtherSheetsMenu();
+                }
+            } catch (e) {
+                document.getElementById('saveStatus').textContent = 'ERROR DE GUARDADO: MEMORIA LLENA.';
+            }
+        }
+
+        // --- FUNCIÓN PRINCIPAL DE CARGA ---
+        function loadSheet(sheetId, initialLoad = false) {
+            currentSheetId = sheetId;
+            localStorage.setItem('currentSheetId', sheetId);
+            
+            const data = loadSheetData(sheetId);
+            
+            // 1. Aplicar el Tema de Color (Lo primero)
+            const colorToApply = data.themeColor || DEFAULT_THEME_COLOR;
+            document.getElementById('themeColorPicker').value = colorToApply;
+            applyThemeColor(colorToApply);
+
+            // 2. Cargar datos a los inputs simples
+            document.getElementById('name').value = data.name;
+            document.getElementById('charClass').value = data.charClass;
+            document.getElementById('level').value = data.level;
+            document.getElementById('exp').value = data.exp;
+            document.getElementById('background').value = data.background;
+            document.getElementById('bityens').value = data.bityens; 
+            document.getElementById('hp_act').value = data.hp_act;
+            document.getElementById('hp_max').value = data.hp_max;
+            document.getElementById('da_aguante').value = data.da_aguante; 
+            
+            // Cargar 6 Atributos (Stats)
+            document.getElementById('attr_str').value = data.attr_str; document.getElementById('mod_str').value = data.mod_str;
+            document.getElementById('attr_dex').value = data.attr_dex; document.getElementById('mod_dex').value = data.mod_dex;
+            document.getElementById('attr_con').value = data.attr_con; document.getElementById('mod_con').value = data.mod_con;
+            document.getElementById('attr_int').value = data.attr_int; document.getElementById('mod_int').value = data.mod_int;
+            document.getElementById('attr_wis').value = data.attr_wis; document.getElementById('mod_wis').value = data.mod_wis; // SAB
+            document.getElementById('attr_cha').value = data.attr_cha; document.getElementById('mod_cha').value = data.mod_cha; // CAR
+            
+            document.getElementById('avatar').value = data.avatar;
+            document.getElementById('soul_level').value = data.soul_level;
+            document.getElementById('soul_lack_creativity').checked = data.soul_lack_creativity;
+            document.getElementById('soul_lack_empathy').checked = data.soul_lack_empathy;
+            document.getElementById('soul_inexperience').checked = data.soul_inexperience;
+            document.getElementById('soul_memory_loss').checked = data.soul_memory_loss;
+            
+            // Cargar Combate / Movimiento (Incluyendo INS y POW)
+            document.getElementById('armor').value = data.armor;
+            document.getElementById('attack_base').value = data.attack_base; // Daño
+            document.getElementById('movement').value = data.movement; 
+            document.getElementById('attr_ins').value = data.attr_ins; // INS (Solo base)
+            document.getElementById('pow').value = data.pow; // POW
+            document.getElementById('hacks_programs').value = data.hacks_programs;
+            
+            // Cargar Habilidades 
+            document.getElementById('skill_corp').value = data.skill_corp;
+            document.getElementById('skill_punk').value = data.skill_punk;
+            document.getElementById('skill_cyber').value = data.skill_cyber;
+            document.getElementById('skill_savage').value = data.skill_savage;
+            document.getElementById('skill_hardware').value = data.skill_hardware;
+            document.getElementById('skill_urban').value = data.skill_urban;
+            
+            // 3. Renderizar tablas
+            renderWeaponsTable(data.weapons);
+            renderCyberwareTable(data.cyberware);
+            renderGearTable(data.gear);
+            renderTalentsTable(data.talents); 
+
+            if (!initialLoad) {
+                populateSheetSelector(false); 
+                document.getElementById('saveStatus').textContent = `CARGADO: FICHA ${data.name.toUpperCase() || sheetId.toUpperCase()}`;
+                renderOtherSheetsMenu(); // Refrescar menú
+            }
+        }
+
+        function switchSheet(sheetId) {
+            loadSheet(sheetId, false);
+        }
+
+        function populateSheetSelector(isInitialScreen = true) {
+            const sheets = loadSheetsFromStorage();
+            let sheetIds = getSheetIds(); 
+
+            const selector = isInitialScreen 
+                ? document.getElementById('initialSheetSelector') 
+                : document.getElementById('sheetSelector');
+
+            selector.innerHTML = ''; 
+
+            sheetIds.forEach(id => {
+                const name = sheets[id]?.name || id;
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = name.toUpperCase();
+                selector.appendChild(option);
+            });
+            
+            // Seleccionar la ficha actual en el selector
+            if (selector.querySelector(`option[value="${currentSheetId}"]`)) {
+                selector.value = currentSheetId;
+            } else if (sheetIds.length > 0) {
+                currentSheetId = sheetIds[0];
+                selector.value = currentSheetId;
+                localStorage.setItem('currentSheetId', currentSheetId);
+            }
+
+            setSheetIds(sheetIds);
+            
+            // Actualizar el texto del botón de previsualización
+            if (!isInitialScreen) {
+                const count = sheetIds.length > 1 ? sheetIds.length - 1 : 0;
+                document.getElementById('previewBtnText').textContent = `PREV. FICHAS (${count})`;
+            }
+        }
+
+        // --- Lógica del Selector de Fichas (newSheet y deleteCurrentSheet) ---
+
+        function newSheet(isFromInitialScreen = false) {
+            showCustomAlert('SE CREARÁ UNA NUEVA FICHA CON DATOS POR DEFECTO. ¿CONTINUAR?', 'CONFIRMACIÓN DEL SISTEMA', true, (confirmed) => {
+                if (!confirmed) return;
+                
+                const newId = generateSimpleId(); // Usamos el ID simple para nuevas fichas
+                let sheetIds = getSheetIds();
+                
+                sheetIds.push(newId);
+                setSheetIds(sheetIds);
+                currentSheetId = newId;
+
+                const newData = { ...defaultSheetData };
+                localStorage.setItem(SHEET_KEY_PREFIX + newId, JSON.stringify(newData));
+
+                populateSheetSelector(true);
+                populateSheetSelector(false);
+                
+                if (isFromInitialScreen) {
+                    handleStartButtonClick();
+                } else {
+                    loadSheet(newId, false);
+                    document.getElementById('name').value = 'PERSONAJE NUEVO - V';
+                    saveSheet(); 
+                    showCustomAlert('NUEVA FICHA CREADA Y CARGADA.', 'SISTEMA OK');
+                }
+            });
+        }
+        
+        function deleteCurrentSheet() {
+            if (getSheetIds().length <= 1) {
+                showCustomAlert('ERROR: NO PUEDES ELIMINAR LA ÚLTIMA FICHA DEL SISTEMA.', 'ERROR DE ELIMINACIÓN');
+                return;
+            }
+            
+            const currentName = document.getElementById('name').value.toUpperCase();
+
+            showCustomAlert(`¿CONFIRMA ELIMINACIÓN PERMANENTE DE FICHA: "${currentName}"?`, 'PELIGRO: BORRADO DE DATOS', true, (confirmed) => {
+                if (!confirmed) return;
+
+                localStorage.removeItem(SHEET_KEY_PREFIX + currentSheetId);
+                let sheetIds = getSheetIds().filter(id => id !== currentSheetId);
+                setSheetIds(sheetIds);
+                
+                const newCurrentId = sheetIds[0];
+                currentSheetId = newCurrentId;
+                
+                populateSheetSelector(true);
+                populateSheetSelector(false);
+                loadSheet(newCurrentId, false);
+                showCustomAlert(`FICHA ELIMINADA. CARGANDO ${document.getElementById('name').value.toUpperCase()}.`, 'SISTEMA OK');
+            });
+        }
+        
+        // --- Lógica de Menú Desplegable de Previsualización ---
+
+        window.toggleOtherSheetsMenu = function() {
+            const menu = document.getElementById('otherSheetsMenu');
+            menu.classList.toggle('hidden');
+            if (!menu.classList.contains('hidden')) {
+                renderOtherSheetsMenu();
+            }
+        }
+
+        function renderOtherSheetsMenu() {
+            const menu = document.getElementById('otherSheetsMenu');
+            menu.innerHTML = '';
+            
+            const sheets = loadSheetsFromStorage();
+            // Filtramos la ficha actual
+            const sheetIds = getSheetIds().filter(id => id !== currentSheetId); 
+
+            if (sheetIds.length === 0) {
+                menu.innerHTML = '<p class="text-xs text-center p-2">NO HAY OTRAS FICHAS EN EL SISTEMA.</p>';
+                return;
+            }
+
+            sheetIds.forEach(id => {
+                const data = sheets[id];
+                const color = data.themeColor || DEFAULT_THEME_COLOR;
+                const darkerColor = rgbToHex(
+                    Math.floor(hexToRgb(color).r * 0.5),
+                    Math.floor(hexToRgb(color).g * 0.5),
+                    Math.floor(hexToRgb(color).b * 0.5)
+                );
+
+                const card = document.createElement('div');
+                card.className = 'p-3 border-2 text-sm cursor-pointer hover:bg-gray-900 transition-colors';
+                card.style.borderColor = darkerColor;
+                card.style.color = color;
+                card.onclick = () => {
+                    switchSheet(id);
+                    toggleOtherSheetsMenu(); // Cerrar menú al seleccionar
+                };
+
+                const hp_act = data.hp_act !== undefined && data.hp_act !== '' ? data.hp_act : '??';
+                const hp_max = data.hp_max !== undefined && data.hp_max !== '' ? data.hp_max : '??';
+
+                card.innerHTML = `
+                    <p class="font-bold text-lg leading-tight mb-1" style="color: ${color};">${data.name.toUpperCase() || 'FICHA SIN NOMBRE'}</p>
+                    <div class="flex justify-between text-xs" style="color: ${color};">
+                        <span class="w-1/3 flex-shrink-0">CLASE: ${data.charClass.toUpperCase() || 'N/A'}</span>
+                        <span class="w-1/4 flex-shrink-0">NIVEL: ${data.level || '??'}</span>
+                        <span class="w-1/3 flex-shrink-0 text-right">PV: ${hp_act}/${hp_max}</span>
+                    </div>
+                `;
+                menu.appendChild(card);
+            });
+        }
+        
+        // --- Lógica de Tablas ---
+        
+        function renderTable(tableId, items, fieldNames) {
+            const tableBody = document.getElementById(tableId);
+            tableBody.innerHTML = '';
+            
+            // Determinar datos por defecto si la lista de items está vacía
+            let defaultItems = [];
+            if (tableId === 'weaponsTable') defaultItems = defaultSheetData.weapons;
+            else if (tableId === 'cyberwareTable') defaultItems = defaultSheetData.cyberware;
+            else if (tableId === 'gearTable') defaultItems = defaultSheetData.gear;
+            else if (tableId === 'talentsTable') defaultItems = defaultSheetData.talents;
+
+            const effectiveItems = (items && items.length > 0 && items.some(item => Object.values(item).some(val => val !== '' && val !== null && val !== undefined))) ? items : defaultItems;
+            
+            effectiveItems.forEach(item => {
+                const row = tableBody.insertRow();
+                row.className = 'border-b border-gray-800';
+                
+                fieldNames.forEach(field => {
+                    const cell = row.insertCell();
+                    cell.className = 'py-1 px-1';
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'table-input w-full';
+                    input.value = item[field] !== undefined ? item[field] : ''; 
+                    input.oninput = saveSheet;
+                    // Forzar mayúsculas en las tablas para estilo terminal
+                    input.addEventListener('input', (e) => {
+                        e.target.value = e.target.value.toUpperCase();
+                        saveSheet();
+                    });
+                    cell.appendChild(input);
+                });
+
+                const deleteCell = row.insertCell();
+                deleteCell.className = 'py-1 px-1 w-8';
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'X';
+                deleteBtn.className = 'terminal-btn py-0 px-1 text-xs';
+                deleteBtn.onclick = () => {
+                    row.remove();
+                    saveSheet();
+                };
+                deleteCell.appendChild(deleteBtn);
+            });
+        }
+
+        // Armas (Actualizado con TT, RF, FA, MUN, ALC)
+        function renderWeaponsTable(weapons) {
+            renderTable('weaponsTable', weapons, ['name', 'damage', 'tt', 'rf', 'fa', 'mun', 'alc']);
+        }
+        function addWeaponRow() {
+            const currentWeapons = getWeaponsData();
+            currentWeapons.push({ name: '', damage: '', tt: '', rf: '', fa: '', mun: '', alc: '' });
+            renderWeaponsTable(currentWeapons);
+            saveSheet(); 
+        }
+
+        // Cyberware
+        function renderCyberwareTable(cyberware) {
+            renderTable('cyberwareTable', cyberware, ['name', 'effect']);
+        }
+        function addCyberwareRow() {
+            const currentCyberware = getCyberwareData();
+            currentCyberware.push({ name: '', effect: '' });
+            renderCyberwareTable(currentCyberware);
+            saveSheet();
+        }
+
+        // Equipo Adicional
+        function renderGearTable(gear) {
+            renderTable('gearTable', gear, ['name', 'description']);
+        }
+        function addGearRow() {
+            const currentGear = getGearData();
+            currentGear.push({ name: '', description: '' });
+            renderGearTable(currentGear);
+            saveSheet();
+        }
+        
+        // Talentos
+        function renderTalentsTable(talents) {
+            renderTable('talentsTable', talents, ['name', 'effect']);
+        }
+        function addTalentRow() {
+            const currentTalents = getTalentsData();
+            currentTalents.push({ name: '', effect: '' });
+            renderTalentsTable(currentTalents);
+            saveSheet();
+        }
+        
+        // --- Función de Inicialización Automática de Fichas de Ejemplo ---
+        function initializeExampleSheets() {
+            const sheetIds = getSheetIds();
+            // Si solo existe la ficha por defecto (que solo pasa en la primera carga)
+            if (sheetIds.length === 1 && sheetIds[0] === 'ficha-default') {
+                let currentIds = sheetIds;
+                
+                exampleSheetData.forEach(example => {
+                    localStorage.setItem(SHEET_KEY_PREFIX + example.id, JSON.stringify(example.data));
+                    currentIds.push(example.id);
+                });
+                
+                setSheetIds(currentIds);
+            }
+        }
+
+        // --- Lógica de Inicio de App ---
+
+        function handleStartButtonClick() {
+            const selectedId = document.getElementById('initialSheetSelector').value;
+            
+            currentSheetId = selectedId;
+            localStorage.setItem('currentSheetId', selectedId);
+            
+            loadSheet(currentSheetId, true); 
+            
+            document.getElementById('splashScreen').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            
+            populateSheetSelector(false);
+            
+            // Forzar MAYÚSCULAS en campos de texto, como es típico de una terminal
+            document.querySelectorAll('#app input[type="text"]:not(.table-input), #app textarea').forEach(element => {
+                if (element.value) { 
+                    element.value = element.value.toUpperCase(); 
+                }
+                element.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.toUpperCase();
+                    saveSheet();
+                });
+            });
+            document.querySelectorAll('#app input[type="number"], #app select').forEach(element => {
+                element.addEventListener('input', saveSheet);
+            });
+            
+            // Inicializar el menú de previsualización
+            renderOtherSheetsMenu();
+        }
+        
+        function initializeApp() {
+            // 0. Crear fichas de ejemplo si es la primera vez que se carga
+            initializeExampleSheets();
+            
+            // 1. Cargar datos iniciales en el selector de la splash screen
+            populateSheetSelector(true);
+            
+            document.getElementById('startButton').addEventListener('click', handleStartButtonClick);
+
+            // Permitir el acceso con la tecla Enter
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !document.getElementById('splashScreen').classList.contains('hidden')) {
+                    e.preventDefault(); 
+                    handleStartButtonClick();
+                }
+            });
+            
+            // Si el menú de previsualización está abierto y se hace clic fuera, cerrarlo
+            document.addEventListener('click', function(event) {
+                const menu = document.getElementById('otherSheetsMenu');
+                const toggleBtn = document.getElementById('previewToggleBtn');
+                
+                if (!menu.classList.contains('hidden') && !menu.contains(event.target) && !toggleBtn.contains(event.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        }
+
+        window.onload = initializeApp;
+
+    </script>
+</body>
+</html>
